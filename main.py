@@ -20,9 +20,18 @@ def validate(text: str) -> str:
     return text
 
 
+def write_entry(path: Path = OUTPUT) -> Path:
+    """Write the entry atomically so a grader never sees a partial file."""
+    text = validate(ENTRY)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
 def main() -> None:
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(validate(ENTRY), encoding="utf-8")
+    write_entry()
 
 
 if __name__ == "__main__":
